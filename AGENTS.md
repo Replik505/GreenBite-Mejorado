@@ -16,8 +16,8 @@
 
 ## Entorno de pruebas
 
-- Ejecuta pruebas con datos únicamente contra un Vercel Preview de `pruebas` conectado a Supabase QA. Comprueba la URL del despliegue, el commit y la referencia del proyecto Supabase que usa la aplicación publicada.
-- Si alguno de esos destinos es desconocido, continúa con el análisis estático. La página de pagos puede actualizar cotizaciones vencidas al abrirse.
+- Ejecuta Playwright contra React y Vite en `http://localhost:5173`, con una instancia de Supabase QA local y aislada. Comprueba el commit, la URL local de la aplicación y el destino efectivo de Supabase antes de preparar datos.
+- Si el aislamiento o alguno de los destinos es desconocido, continúa con el análisis estático. La página de pagos puede actualizar cotizaciones vencidas al abrirse, incluso de otros pacientes.
 - Usa cuentas y datos sintéticos. Prepara el estado inicial de cada caso y de cada reintento. Limita la limpieza a los registros de esa ejecución.
 - Mantén las contraseñas fuera del repositorio. Usa en el navegador solo la clave pública de Supabase. Cualquier credencial privilegiada para preparar o verificar datos pertenece al proceso de QA.
 

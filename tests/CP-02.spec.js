@@ -1,19 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './qa-fixtures.js';
 
-test('test', async ({ page }) => {
-  await page.goto('http://localhost:5173/');
-  await page.getByRole('link', { name: 'Ingresar' }).click();
-  await page.getByRole('textbox', { name: 'correo@ejemplo.com' }).click();
-  await page.getByRole('textbox', { name: 'correo@ejemplo.com' }).press('CapsLock');
-  await page.getByRole('textbox', { name: 'correo@ejemplo.com' }).fill('paciente2@gmail.com');
-  await page.getByRole('textbox', { name: '••••••••' }).click();
-  await page.getByRole('textbox', { name: '••••••••' }).press('CapsLock');
-  await page.getByRole('textbox', { name: '••••••••' }).fill('MARVELMAI505_.');
-  await page.getByRole('button', { name: 'Ingresar' }).click();
-  await page.getByRole('link', { name: 'Mi Perfil de Salud', exact: true }).click();
-  await page.locator('input[name="email"]').click();
-  await page.locator('input[name="email"]').fill('paciente3@gmail.com');
+test('CP-02 - Rechazar un correo duplicado al actualizar el perfil', async ({ page, qa }) => {
+  const patient = await qa.createPatient();
+  const other = await qa.createPatient();
+  await qa.login(page, patient);
+  await page.goto('/paciente/perfil');
+  const email = page.locator('input[name="email"]');
+  await email.fill(other.email);
   await page.getByRole('button', { name: 'Guardar Cambios' }).click();
-  await page.getByRole('link', { name: 'Inicio' }).click();
-  await page.getByRole('link', { name: 'Mi Perfil de Salud', exact: true }).click();
+  await expect(page.getByText('Este correo electrónico ya está registrado por otro paciente.')).toBeVisible();
+  await expect(email).toHaveValue(other.email);
+
+  const { data, error } = await qa.db.from('pacientes').select('email').eq('id', patient.id).single();
+  if (error) throw error;
+  expect(data.email).toBe(patient.email);
+  await page.reload();
+  await expect(email).toHaveValue(patient.email);
 });

@@ -1,59 +1,32 @@
-
- // @ts-check
 import { defineConfig, devices } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+const runId = process.env.GREENBITE_QA_RUN_ID ||= randomUUID();
 
 export default defineConfig({
   testDir: './tests',
-
+  testMatch: /CP-\d{2}\.spec\.js/,
+  globalSetup: './tests/qa-setup.js',
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
   workers: 1,
-
-  reporter: 'html',
-
-  // Tiempo máximo por prueba: 120 segundos
+  retries: 0,
   timeout: 120000,
-
+  outputDir: `test-results/${runId}`,
+  reporter: [['html', { open: 'never', outputFolder: `playwright-report/${runId}` }]],
   use: {
     baseURL: 'http://localhost:5173',
-
-    // Mostrar el navegador
-    headless: false,
-
-    // Velocidad de ejecución
-    launchOptions: {
-      slowMo: 1500,
-    },
-
-    // Evidencias de las pruebas
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    headless: true,
+    actionTimeout: 15000,
+    serviceWorkers: 'block',
+    trace: 'on',
+    screenshot: 'on',
     video: 'on',
   },
-
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-  ],
-
-  // Iniciar GreenBite automáticamente
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm.cmd run dev -- --port 5173 --strictPort',
+    command: 'npm run dev -- --host localhost --port 5173 --strictPort',
     url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120000,
   },
 });
